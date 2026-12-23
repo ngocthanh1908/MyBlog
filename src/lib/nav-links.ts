@@ -26,6 +26,7 @@ export const navLinks: readonly NavLink[] = [
       },
     ],
   },
+  { label: "English", href: "/en/blog" },
   { label: "RSS", href: "/rss.xml" },
 ];
 

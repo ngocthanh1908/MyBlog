@@ -4,6 +4,7 @@ import matter from "gray-matter";
 import { z } from "zod";
 import { getAllDbPosts, getDbPostBySlug } from "@/lib/db";
 import { isFamilyPost } from "@/lib/family-posts";
+import { DEFAULT_LANG, LANGS, postLang, type Lang } from "@/lib/i18n";
 
 const CONTENT_DIR = path.join(process.cwd(), "src/content/blog");
 
@@ -15,6 +16,10 @@ const frontmatterSchema = z.object({
   excerpt: z.string(),
   coverImage: z.string().optional(),
   draft: z.boolean().optional().default(false),
+  /** Language of the post; omitted means Vietnamese. */
+  lang: z.enum(LANGS).optional(),
+  /** Shared by the Vietnamese and English versions of the same article. */
+  translationKey: z.string().optional(),
 });
 
 export type BlogPost = {
@@ -29,6 +34,8 @@ export type BlogPost = {
   readTime?: number;
   source?: "mdx" | "db";
   id?: number;
+  lang?: Lang;
+  translationKey?: string;
 };
 
 /** Validate slug to prevent path traversal [RT#3] */
@@ -53,6 +60,8 @@ function dbPostToBlogPost(dbPost: any): BlogPost & { content: string } {
     readTime: dbPost.read_time,
     source: "db",
     id: dbPost.id,
+    // The CMS has no language field: its posts are Vietnamese
+    lang: DEFAULT_LANG,
   };
 }
 
@@ -120,11 +129,22 @@ export function getAllPosts(): BlogPost[] {
 }
 
 /**
- * Posts for the public listings (home, /blog, RSS, sitemap, tags). Family posts are left out:
- * they live only under Sở thích (/nguoi-than) and stay reachable by their own URL.
+ * Posts for the public listings in one language (home, /blog, RSS, sitemap, tags; English: /en/blog).
+ * Family posts are left out: they live only under Sở thích (/nguoi-than) and stay reachable by their own URL.
  */
-export function getPublicPosts(): BlogPost[] {
-  return getAllPosts().filter((post) => !isFamilyPost(post));
+export function getPublicPosts(lang: Lang = DEFAULT_LANG): BlogPost[] {
+  return getAllPosts().filter((post) => !isFamilyPost(post) && postLang(post) === lang);
+}
+
+/** The other-language version of `post` (same `translationKey`), if one is published. */
+export function getTranslation(post: BlogPost): BlogPost | undefined {
+  if (!post.translationKey) return undefined;
+  return getAllPosts().find(
+    (other) =>
+      other.slug !== post.slug &&
+      other.translationKey === post.translationKey &&
+      postLang(other) !== postLang(post)
+  );
 }
 
 /** Get a single post by slug with raw MDX content. A CMS copy wins over the MDX file. */
@@ -174,7 +194,11 @@ export function getRelatedPosts(currentSlug: string, limit = 3): BlogPost[] {
   // Family posts only relate to each other; everything else never surfaces them
   const currentIsFamily = currentPost ? isFamilyPost(currentPost) : false;
 
-  const others = allPosts.filter((p) => p.slug !== currentSlug && isFamilyPost(p) === currentIsFamily);
+  // Related posts stay in the reader's language
+  const currentLang = currentPost ? postLang(currentPost) : DEFAULT_LANG;
+  const others = allPosts.filter(
+    (p) => p.slug !== currentSlug && isFamilyPost(p) === currentIsFamily && postLang(p) === currentLang
+  );
   if (others.length === 0) return [];
 
   const sharedTagCount = (post: BlogPost) =>
@@ -190,9 +214,9 @@ export function getRelatedPosts(currentSlug: string, limit = 3): BlogPost[] {
     .slice(0, limit);
 }
 
-/** Get all unique tags from public posts (family posts and their tags are excluded) */
-export function getAllTags(): string[] {
-  const posts = getPublicPosts();
+/** Get all unique tags from public posts in `lang` (family posts and their tags are excluded) */
+export function getAllTags(lang: Lang = DEFAULT_LANG): string[] {
+  const posts = getPublicPosts(lang);
   const tagSet = new Set<string>();
   for (const post of posts) {
     for (const tag of post.tags) {

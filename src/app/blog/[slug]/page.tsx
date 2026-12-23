@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { compileMDX } from "next-mdx-remote/rsc";
-import { getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/mdx-utils";
+import { getAllPosts, getPostBySlug, getRelatedPosts, getTranslation } from "@/lib/mdx-utils";
+import { postLang, ui } from "@/lib/i18n";
 import { blogPostJsonLd, breadcrumbJsonLd } from "@/lib/structured-data";
 import { FontSizer } from "@/components/blog/font-sizer";
 import { ShareButtons } from "@/components/blog/share-buttons";
@@ -57,9 +58,21 @@ export async function generateMetadata({
   const { slug } = await params;
   try {
     const post = getPostBySlug(slug);
+    const translation = getTranslation(post);
     return {
       title: post.title,
       description: post.excerpt,
+      // hreflang pair when the article exists in both languages
+      ...(translation
+        ? {
+            alternates: {
+              languages: {
+                [postLang(post)]: `${siteConfig.siteUrl}/blog/${post.slug}`,
+                [postLang(translation)]: `${siteConfig.siteUrl}/blog/${translation.slug}`,
+              },
+            },
+          }
+        : {}),
       // Family posts stay out of search engines
       robots: getPostRobots(post),
       openGraph: {
@@ -93,6 +106,9 @@ export default async function BlogPostPage({
   if (!post) notFound();
 
   const readTime = post.readTime ?? Math.max(1, Math.ceil((post.content.length || 500) / 1000));
+  const lang = postLang(post);
+  const t = ui[lang];
+  const translation = getTranslation(post);
 
   const { content } = await compileMDX({
     source: post.content,
@@ -101,6 +117,7 @@ export default async function BlogPostPage({
 
   return (
     <div
+      lang={lang}
       className="max-w-[820px] mx-auto px-6 animate-slide-up"
       // Keep family posts out of the on-site Pagefind search index as well
       {...(isFamilyPost(post) ? { "data-pagefind-ignore": "all" } : {})}
@@ -120,35 +137,46 @@ export default async function BlogPostPage({
 
       {/* Back button */}
       <Link
-        href="/blog"
+        href={t.blogIndexPath}
         className="inline-flex items-center gap-2 bg-accent-light text-accent border border-accent-border font-bold text-[0.88rem] px-4 py-2 rounded-md mb-7 transition-colors hover:bg-accent hover:text-white no-underline"
       >
         <ArrowLeft className="w-4 h-4" />
-        Quay lại danh sách bài viết
+        {t.backToList}
       </Link>
+
+      {translation && (
+        <Link
+          href={`/blog/${translation.slug}`}
+          hrefLang={postLang(translation)}
+          lang={postLang(translation)}
+          className="ml-3 inline-flex items-center text-accent font-bold text-[0.88rem] mb-7 no-underline hover:underline"
+        >
+          {ui[postLang(translation)].readThisLanguage}
+        </Link>
+      )}
 
       {/* Article detail card */}
       <article className="bg-surface border border-border rounded-[20px] p-9 mb-12 shadow-[var(--card-shadow)]">
         {/* Cover illustration at the top of the article (decorative: the title follows right below) */}
-        {post.coverImage && <PostCover src={post.coverImage} alt="" topic={post.tags[0] || "Bài viết"} className="mb-7" />}
+        {post.coverImage && <PostCover src={post.coverImage} alt="" topic={post.tags[0] || t.fallbackTopic} className="mb-7" />}
 
         {/* Reader controls */}
         <div className="mb-6 pb-4 border-b border-border">
           {/* Row 1: topic, date, reading time (never wraps mid-item) */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap text-[0.84rem] text-muted font-medium">
             <span className="bg-accent-light text-accent px-2.5 py-0.5 rounded-md font-bold text-[0.75rem] uppercase tracking-wider">
-              {post.tags[0] || "Bài viết"}
+              {post.tags[0] || t.fallbackTopic}
             </span>
             <span>•</span>
             <span>
-              {new Date(post.date).toLocaleDateString("vi-VN", {
+              {new Date(post.date).toLocaleDateString(t.dateLocale, {
                 year: "numeric",
                 month: "long",
                 day: "numeric",
               })}
             </span>
             <span>•</span>
-            <span>{readTime} phút đọc</span>
+            <span>{t.readTime(readTime)}</span>
           </div>
           {/* Row 2: reader controls; wraps as whole groups on narrow screens */}
           <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -176,7 +204,7 @@ export default async function BlogPostPage({
         </div>
       </article>
 
-      <RelatedArticles posts={getRelatedPosts(slug)} />
+      <RelatedArticles posts={getRelatedPosts(slug)} lang={lang} />
 
       <CommentsSection />
     </div>

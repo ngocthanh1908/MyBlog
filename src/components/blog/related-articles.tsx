@@ -1,12 +1,14 @@
 import Link from "next/link";
 import type { BlogPost } from "@/lib/mdx-utils";
+import { DEFAULT_LANG, ui, type Lang } from "@/lib/i18n";
 
 interface RelatedArticlesProps {
   posts: BlogPost[];
+  lang?: Lang;
 }
 
 /** Read-only "related articles" card list; renders nothing when `posts` is empty. */
-export function RelatedArticles({ posts }: RelatedArticlesProps) {
+export function RelatedArticles({ posts, lang = DEFAULT_LANG }: RelatedArticlesProps) {
   if (posts.length === 0) return null;
 
   return (
@@ -15,7 +17,7 @@ export function RelatedArticles({ posts }: RelatedArticlesProps) {
         id="related-articles-heading"
         className="font-serif text-[1.5rem] font-semibold mb-5 text-primary"
       >
-        Bài viết liên quan
+        {ui[lang].relatedArticles}
       </h2>
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         {posts.map((post) => (
@@ -25,7 +27,7 @@ export function RelatedArticles({ posts }: RelatedArticlesProps) {
             className="block no-underline bg-surface border border-border rounded-2xl p-5 transition-all duration-300 shadow-[var(--card-shadow)] hover:-translate-y-[2px] hover:shadow-[var(--card-hover-shadow)] hover:border-accent-border"
           >
             <span className="block text-[0.78rem] text-muted font-medium mb-1.5">
-              {new Date(post.date).toLocaleDateString("vi-VN", {
+              {new Date(post.date).toLocaleDateString(ui[lang].dateLocale, {
                 year: "numeric",
                 month: "long",
                 day: "numeric",

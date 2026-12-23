@@ -5,13 +5,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { BlogCard } from "./blog-card";
 import { SearchBox } from "./search-box";
 import type { BlogPost } from "@/lib/mdx-utils";
+import { DEFAULT_LANG, tagHref, ui, type Lang } from "@/lib/i18n";
 
 interface TagFilterProps {
   posts: BlogPost[];
   tags: string[];
+  lang?: Lang;
 }
 
-export function TagFilter({ posts, tags }: TagFilterProps) {
+export function TagFilter({ posts, tags, lang = DEFAULT_LANG }: TagFilterProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const activeTag = searchParams.get("tag");
@@ -29,9 +31,9 @@ export function TagFilter({ posts, tags }: TagFilterProps) {
 
   function handleTagClick(tag: string | null) {
     if (tag) {
-      router.push(`/blog?tag=${encodeURIComponent(tag)}`, { scroll: false });
+      router.push(tagHref(lang, tag), { scroll: false });
     } else {
-      router.push("/blog", { scroll: false });
+      router.push(ui[lang].blogIndexPath, { scroll: false });
     }
   }
 
@@ -49,7 +51,7 @@ export function TagFilter({ posts, tags }: TagFilterProps) {
                 : "bg-surface border border-border text-muted hover:bg-accent hover:text-white hover:border-accent"
             }`}
           >
-            Tat ca
+            {ui[lang].allTags}
           </button>
           {tags.map((tag) => (
             <button
@@ -74,13 +76,14 @@ export function TagFilter({ posts, tags }: TagFilterProps) {
             key={post.slug}
             post={post}
             isAdmin={isAdmin}
+            lang={lang}
             onDelete={(id) => setDeletedIds((prev) => [...prev, id])}
           />
         ))}
       </div>
 
       {filtered.length === 0 && (
-        <p className="text-center text-muted py-12">Khong tim thay bai viet.</p>
+        <p className="text-center text-muted py-12">{ui[lang].noPostsFound}</p>
       )}
     </>
   );

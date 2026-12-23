@@ -4,14 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { PostCover } from "./post-cover";
 import type { BlogPost } from "@/lib/mdx-utils";
+import { DEFAULT_LANG, ui, type Lang } from "@/lib/i18n";
 
 interface BlogCardProps {
   post: BlogPost;
   isAdmin?: boolean;
   onDelete?: (id: number) => void;
+  lang?: Lang;
 }
 
-export function BlogCard({ post, isAdmin, onDelete }: BlogCardProps) {
+export function BlogCard({ post, isAdmin, onDelete, lang = DEFAULT_LANG }: BlogCardProps) {
+  const t = ui[lang];
   const [deleting, setDeleting] = useState(false);
   const readTime = post.readTime ?? Math.max(1, Math.ceil((post.content?.length || 500) / 1000));
   const categoryTag = post.tags[0] || "Bai viet";
@@ -53,7 +56,7 @@ export function BlogCard({ post, isAdmin, onDelete }: BlogCardProps) {
           </span>
           <span>•</span>
           <span>
-            {new Date(post.date).toLocaleDateString("vi-VN", {
+            {new Date(post.date).toLocaleDateString(t.dateLocale, {
               year: "numeric",
               month: "long",
               day: "numeric",
@@ -73,7 +76,7 @@ export function BlogCard({ post, isAdmin, onDelete }: BlogCardProps) {
 
         {/* Footer */}
         <div className="flex justify-between items-center text-[0.88rem] border-t border-border pt-3.5 font-semibold">
-          <span className="text-muted">Doc trong {readTime} phut</span>
+          <span className="text-muted">{t.cardReadTime(readTime)}</span>
           <span className="flex items-center gap-2">
             {isAdmin && isDbPost && (
               <>
@@ -94,7 +97,7 @@ export function BlogCard({ post, isAdmin, onDelete }: BlogCardProps) {
               </>
             )}
             <span className="text-accent inline-flex items-center gap-1.5 transition-transform duration-300 group-hover:translate-x-1">
-              Doc bai viet &rarr;
+              {t.readPost} &rarr;
             </span>
           </span>
         </div>

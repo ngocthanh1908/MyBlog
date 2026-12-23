@@ -1,4 +1,5 @@
 import { siteConfig } from "./site-config";
+import { postLang, ui, type Lang } from "@/lib/i18n";
 
 const PERSON_NAME = "Pham Ngoc Thanh";
 
@@ -35,7 +36,7 @@ export function websiteJsonLd() {
 }
 
 /** JSON-LD for BreadcrumbList (blog post page) */
-export function breadcrumbJsonLd(post: { title: string; slug: string }) {
+export function breadcrumbJsonLd(post: { title: string; slug: string; lang?: Lang }) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -50,7 +51,7 @@ export function breadcrumbJsonLd(post: { title: string; slug: string }) {
         "@type": "ListItem",
         position: 2,
         name: "Blog",
-        item: `${siteConfig.siteUrl}/blog`,
+        item: `${siteConfig.siteUrl}${ui[postLang(post)].blogIndexPath}`,
       },
       {
         "@type": "ListItem",
@@ -64,6 +65,7 @@ export function breadcrumbJsonLd(post: { title: string; slug: string }) {
 
 /** JSON-LD for BlogPosting */
 export function blogPostJsonLd(post: {
+  lang?: Lang;
   title: string;
   date: string;
   excerpt: string;
@@ -83,7 +85,7 @@ export function blogPostJsonLd(post: {
     image: `${siteConfig.siteUrl}/og?title=${encodeURIComponent(post.title)}&description=${encodeURIComponent(post.excerpt)}`,
     keywords: post.tags.join(", "),
     articleSection: post.tags[0],
-    inLanguage: "vi-VN",
+    inLanguage: ui[postLang(post)].inLanguage,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": url,
