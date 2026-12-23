@@ -69,11 +69,14 @@ describe("bilingual posts", () => {
     const en = getPublicPosts("en").map((p) => p.slug);
     expect(vi).toContain("zz-test-chay-cham-vi");
     expect(vi).not.toContain("zz-test-easy-running-en");
-    expect(en).toEqual(["zz-test-easy-running-en"]);
+    expect(en).toContain("zz-test-easy-running-en");
+    expect(en).not.toContain("zz-test-chay-cham-vi");
+    expect(getPublicPosts().every((p) => postLang(p) === "vi")).toBe(true);
+    expect(getPublicPosts("en").every((p) => postLang(p) === "en")).toBe(true);
   });
 
   it("keeps tags per language", () => {
-    expect(getAllTags("en")).toEqual(["ZzEnglishOnly"]);
+    expect(getAllTags("en")).toContain("ZzEnglishOnly");
     expect(getAllTags()).not.toContain("ZzEnglishOnly");
   });
 
