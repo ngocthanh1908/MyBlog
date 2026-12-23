@@ -85,7 +85,7 @@ myblog/
 
 **Content** (`src/content/blog/`):
 - Format: `kebab-case.mdx` matching URL slug
-- Required frontmatter: title, date, tags, excerpt
+- Required frontmatter: title, date, tags, excerpt. Optional: coverImage, draft, lang (`vi` default or `en`), translationKey (same value on the Vietnamese and English versions of one article)
 
 **Styles** (`src/styles/`):
 - Single `globals.css` with CSS custom properties

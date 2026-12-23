@@ -1,9 +1,21 @@
 # MyBlog - Project Changelog
 
-**Last Updated**: 2026-08-10
+**Last Updated**: 2026-12-23
 **Repository**: [ngocthanh1908/MyBlog](https://github.com/ngocthanh1908/MyBlog)
 
 All notable changes to MyBlog are documented below. Format follows [Keep a Changelog](https://keepachangelog.com).
+
+---
+
+## [Unreleased] - 2026-12-23 (Bilingual posts)
+
+### Added
+- Optional frontmatter `lang` (`vi` or `en`, default `vi`) and `translationKey` (shared by the two versions of one article) (`src/lib/i18n.ts`, `mdx-utils`)
+- English index `/en/blog` (topic grid and tag filter for `lang: "en"` posts) and an "English" nav link; the sitemap lists it and the English posts
+- Post page: link to the other-language version, `hreflang` alternates, `lang` attribute, English labels and dates on English posts; JSON-LD `inLanguage` follows the post
+
+### Changed
+- `/`, `/blog`, RSS and tags list Vietnamese posts only; related posts stay in the post's language. CMS (database) posts count as Vietnamese
 
 ---
 

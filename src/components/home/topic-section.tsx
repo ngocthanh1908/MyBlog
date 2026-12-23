@@ -4,23 +4,25 @@ import { UNTAGGED_TOPIC } from "@/lib/group-posts-by-topic";
 import { siteConfig } from "@/lib/site-config";
 import { getTopicTabColor } from "@/lib/topic-tab-color";
 import type { BlogPost } from "@/lib/mdx-utils";
+import { DEFAULT_LANG, tagHref, ui, type Lang } from "@/lib/i18n";
 
 interface TopicSectionProps {
   topic: string;
   featured: BlogPost;
   related: BlogPost[];
   total?: number;
+  lang?: Lang;
 }
 
-const formatDate = (date: string) =>
-  new Date(date).toLocaleDateString("vi-VN", { day: "numeric", month: "numeric", year: "numeric" });
+const formatDate = (date: string, lang: Lang) =>
+  new Date(date).toLocaleDateString(ui[lang].dateLocale, { day: "numeric", month: "numeric", year: "numeric" });
 
 /**
  * One topic card, laid out like ehkoo.com: coloured tab on the top border, the featured post
  * (title, excerpt, author + date, 16:9 cover), then the always-visible "Bài cùng chủ đề" list.
  * Styles live in globals.css (.topic*).
  */
-export function TopicSection({ topic, featured, related }: TopicSectionProps) {
+export function TopicSection({ topic, featured, related, lang = DEFAULT_LANG }: TopicSectionProps) {
   const headingId = `topic-${encodeURIComponent(topic)}`;
   // /blog?tag= matches real tags only
   const filterable = topic !== UNTAGGED_TOPIC;
@@ -34,7 +36,7 @@ export function TopicSection({ topic, featured, related }: TopicSectionProps) {
         className="topic-title"
         style={{ background: tab.background, color: tab.color, borderColor: tab.color }}
       >
-        {filterable ? <Link href={`/blog?tag=${encodeURIComponent(topic)}`}>{label}</Link> : label}
+        {filterable ? <Link href={tagHref(lang, topic)}>{label}</Link> : label}
       </h2>
 
       <article className="topic-article group">
@@ -47,7 +49,7 @@ export function TopicSection({ topic, featured, related }: TopicSectionProps) {
           <p className="text-[0.95rem] leading-[1.5] text-muted">{featured.excerpt}</p>
           <address className="topic-meta">
             <span>{siteConfig.authorHandle}</span>
-            <time dateTime={featured.date}>{formatDate(featured.date)}</time>
+            <time dateTime={featured.date}>{formatDate(featured.date, lang)}</time>
           </address>
         </div>
         <figure className="m-0">
@@ -59,7 +61,7 @@ export function TopicSection({ topic, featured, related }: TopicSectionProps) {
         <>
           <hr className="topic-separator" />
           <div>
-            <h3 className="topic-related-title">Bài cùng chủ đề</h3>
+            <h3 className="topic-related-title">{ui[lang].relatedOnTopic}</h3>
             <ul className="topic-related">
               {related.map((post) => (
                 <li key={post.slug}>

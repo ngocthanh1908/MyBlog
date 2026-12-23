@@ -26,6 +26,12 @@ describe("TopicSection", () => {
     expect(screen.getByRole("link", { name: "#AI" }).getAttribute("href")).toBe("/blog?tag=AI");
   });
 
+  it("points the topic tab of an English card at the English index", () => {
+    render(<TopicSection topic="Running" featured={makePost({ tags: ["Running"] })} related={related} lang="en" />);
+    expect(screen.getByRole("link", { name: "#Running" }).getAttribute("href")).toBe("/en/blog?tag=Running");
+    expect(screen.getByText("More on this topic")).toBeTruthy();
+  });
+
   it("does not link the untagged topic to a tag filter that would be empty", () => {
     render(<TopicSection topic="Khác" featured={makePost({ tags: [] })} related={[]} />);
     expect(screen.queryByRole("link", { name: "#Khác" })).toBeNull();

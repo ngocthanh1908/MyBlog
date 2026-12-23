@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { getAllPosts, getAllTags, getPublicPosts, getRelatedPosts } from "@/lib/mdx-utils";
 import { FAMILY_TAG, isFamilyPost } from "@/lib/family-posts";
+import { postLang } from "@/lib/i18n";
 
 // Uses the real content: src/content/blog holds posts tagged with the family tag.
 describe("family posts stay out of public listings", () => {
@@ -13,7 +14,9 @@ describe("family posts stay out of public listings", () => {
   it("getPublicPosts leaves them out but getAllPosts keeps them", () => {
     const publicSlugs = new Set(getPublicPosts().map((p) => p.slug));
     for (const post of family) expect(publicSlugs.has(post.slug)).toBe(false);
-    expect(getPublicPosts().length).toBe(getAllPosts().length - family.length);
+    // getPublicPosts() lists Vietnamese posts only; English versions have their own index
+    const vietnamese = getAllPosts().filter((p) => postLang(p) === "vi");
+    expect(getPublicPosts().length).toBe(vietnamese.length - family.filter((p) => postLang(p) === "vi").length);
   });
 
   it("getAllTags does not expose the family tag or its person tags", () => {
